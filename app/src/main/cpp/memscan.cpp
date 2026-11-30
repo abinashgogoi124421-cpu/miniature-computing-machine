@@ -261,10 +261,12 @@ int doScan(const char* sval, int type, bool refine) {
         memcpy(&t32, pat, 4);
         memcpy(&t64, pat, 8);
         bool capped = false;
+                const uintptr_t selfSp = (uintptr_t)__builtin_frame_address(0);
 
         for (size_t ri = 0; ri < regs.size() && !capped; ri++) {
             const Region& r = regs[ri];
             if (!r.scan) continue;
+                        if (r.s <= selfSp && selfSp < r.e) continue;
             for (uintptr_t p = r.s; p < r.e && !capped; p += CHUNK) {
                 size_t avail = (size_t)(r.e - p);
                 size_t span = avail < CHUNK ? avail : CHUNK;
